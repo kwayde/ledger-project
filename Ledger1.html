@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ledger1</title>
+</head>
+<body>
+  <h1>Expense Ledger</h1>
+
+  <!-- Add Entry Form -->
+  <form id="entryForm">
+    <input type="date" id="date" required>
+    <input type="text" id="category" placeholder="Category" required>
+    <input type="number" id="amount" placeholder="Amount" step="0.01" required>
+    <input type="text" id="notes" placeholder="Notes">
+    <button type="submit">Add Entry</button>
+  </form>
+
+  <!-- Ledger Table -->
+  <table border="1">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Category</th>
+        <th>Amount</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody id="ledgerBody"></tbody>
+  </table>
+
+  <script>
+    let ledgerEntries = [];
+
+    // Load entries from JSON (works only when hosted properly)
+    fetch('ledger1.json')
+      .then(response => response.json())
+      .then(data => {
+        ledgerEntries = data;
+        renderTable();
+      })
+      .catch(err => console.error("Error loading JSON:", err));
+
+    // Render table
+    function renderTable() {
+      const tbody = document.getElementById('ledgerBody');
+      tbody.innerHTML = "";
+      ledgerEntries.forEach(entry => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${entry.date}</td>
+          <td>${entry.category}</td>
+          <td>${entry.amount}</td>
+          <td>${entry.notes}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    // Handle form submission
+    document.getElementById('entryForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const newEntry = {
+        date: document.getElementById('date').value,
+        category: document.getElementById('category').value,
+        amount: parseFloat(document.getElementById('amount').value),
+        notes: document.getElementById('notes').value
+      };
+      ledgerEntries.push(newEntry);
+      renderTable();
+      // TODO: Save back to ledger1.json (requires hosting or server)
+    });
+  </script>
+</body>
+</html>
